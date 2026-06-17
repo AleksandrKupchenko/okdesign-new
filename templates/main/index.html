@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <script>
+    // Передаем номер телефона из Django в JavaScript
+    window.seoPhone = '{% if seo_settings.phone %}{{ seo_settings.phone }}{% else %}+7 (777) 123-45-67{% endif %}';
+    
+    // Функция для форматирования номера для WhatsApp
+    function formatWhatsAppNumber(phone) {
+        if (!phone) return '77000000000';
+        
+        // Удаляем все нецифровые символы
+        let cleaned = phone.replace(/\D/g, '');
+        
+        // Если номер начинается с +7 или 7, оставляем 11 цифр
+        if (cleaned.startsWith('7')) {
+            return cleaned.length === 11 ? cleaned : '7' + cleaned.slice(1);
+        }
+        
+        // Если номер начинается с 8 (российский формат)
+        if (cleaned.startsWith('8')) {
+            return '7' + cleaned.slice(1);
+        }
+        
+        return cleaned || '77000000000';
+    }
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Основные SEO теги -->
+    <title>{% if seo_settings.page_title %}{{ seo_settings.page_title }}{% else %}OKDESIGN - Студия дизайна интерьера{% endif %}</title>
+    <meta name="description" content="{% if seo_settings.meta_description %}{{ seo_settings.meta_description }}{% else %}OKDESIGN - профессиональная студия дизайна интерьера. Создаем современные и функциональные пространства. Опыт 8 лет, более 100 реализованных проектов.{% endif %}">
+    <meta name="keywords" content="{% if seo_settings.meta_keywords %}{{ seo_settings.meta_keywords }}{% else %}дизайн интерьера, ремонт, студия дизайна, квартира, офис, дизайн проект, Казахстан, Караганда, Астана{% endif %}">
+    <meta name="author" content="OKDESIGN">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph для соцсетей -->
+    <meta property="og:title" content="{% if seo_settings.og_title %}{{ seo_settings.og_title }}{% else %}OKDESIGN - Студия дизайна интерьера{% endif %}">
+    <meta property="og:description" content="{% if seo_settings.og_description %}{{ seo_settings.og_description }}{% else %}Профессиональный дизайн интерьеров в Казахстане{% endif %}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://okdesign.kz">
+    {% if seo_settings.og_image %}
+    <meta property="og:image" content="{{ seo_settings.og_image.url }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    {% else %}
+    <meta property="og:image" content="https://okdesign.kz/static/images/og-image.jpg">
+    {% endif %}
+    <meta property="og:site_name" content="OKDESIGN">
+    <meta property="og:locale" content="ru_RU">
+    
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="OKDESIGN - Студия дизайна интерьера">
+    <meta name="twitter:description" content="Профессиональный дизайн интерьеров в Казахстане">
+    <meta name="twitter:image" content="https://okdesign.kz/static/images/twitter-card.jpg">
+    
+    <!-- Канонический URL -->
+    <link rel="canonical" href="https://okdesign.kz">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="/static/images/favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/images/apple-touch-icon.png">
+    
+    <!-- JSON-LD структурированные данные для Google -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "name": "{% if seo_settings.company_name %}{{ seo_settings.company_name }}{% else %}OKDESIGN{% endif %}",
+        "description": "Студия дизайна интерьера",
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "{% if seo_settings.address %}{{ seo_settings.address }}{% else %}Казахстан, г. Караганда{% endif %}",
+            "addressCountry": "Казахстан"
+        },
+        "telephone": "{% if seo_settings.phone %}{{ seo_settings.phone }}{% else %}+7 (XXX) XXX-XX-XX{% endif %}",
+        "email": "{% if seo_settings.email %}{{ seo_settings.email }}{% else %}info@okdesign.kz{% endif %}",
+        "priceRange": "3500 - 15000 тг/м²",
+        "areaServed": "Казахстан",
+        "url": "https://okdesign.kz",
+        "image": "https://okdesign.kz/static/images/logo.png",
+        "openingHours": "Mo-Fr 09:00-18:00",
+        "sameAs": [
+            "https://instagram.com/okdesign",
+            "https://facebook.com/okdesign"
+        ]
+    }
+    </script>
+    
+    <!-- Дополнительные SEO теги -->
+    <meta name="geo.region" content="KZ">
+    <meta name="geo.placename" content="Караганда">
+    <meta name="geo.position" content="49.803683;73.087749">
+    <meta name="ICBM" content="49.803683, 73.087749">
+    
+    <!-- Bootstrap 5 ПЕРВЫМ -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Подключаем CSS файлы ПОСЛЕ Bootstrap -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/modal-form.css">
+    <link rel="stylesheet" href="/static/css/portfolio.css">
+    
+    <!-- Инлайн стили ПОСЛЕДНИМИ - самые важные -->
+    <style>
+        /* Стиль для WhatsApp кнопок */
+        .whatsapp-link {
+            background-color: #25D366 !important;
+            border-color: #25D366 !important;
+            color: white !important;
+            transition: all 0.3s ease;
+        }
+        
+        .whatsapp-link:hover {
+            background-color: #128C7E !important;
+            border-color: #128C7E !important;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+        }
+        
+        .whatsapp-btn {
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: white;
+            text-decoration: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            max-width: 300px;
+            gap: 15px;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        
+        .whatsapp-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
+            color: white;
+        }
+        
+        /* ПРИНУДИТЕЛЬНОЕ ПЕРЕОПРЕДЕЛЕНИЕ ВСЕХ КНОПОК BOOTSTRAP */
+        .btn-primary,
+        .btn-success,
+        .btn-info,
+        .btn-outline-primary,
+        .btn-application,
+        .navbar .btn-primary,
+        .navbar .btn-application {
+            background-color: #e6a6bd !important;
+            border-color: #e6a6bd !important;
+            color: white !important;
+        }
+        
+        .btn-primary:hover,
+        .btn-success:hover,
+        .btn-info:hover,
+        .btn-application:hover,
+        .navbar .btn-primary:hover,
+        .navbar .btn-application:hover {
+            background-color: #d48aa6 !important;
+            border-color: #d48aa6 !important;
+            color: white !important;
+        }
+        
+        .btn-outline-primary {
+            background-color: transparent !important;
+            color: #e6a6bd !important;
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: #e6a6bd !important;
+            color: white !important;
+        }
+        
+        /* ИКОНКИ В КНОПКАХ - БЕЛЫЕ */
+        .btn-primary i,
+        .btn-success i,
+        .btn-info i,
+        .btn-application i,
+        .btn-outline-primary i,
+        .navbar .btn-primary i,
+        .navbar .btn-application i {
+            color: white !important;
+        }
+        
+        .btn-outline-primary i {
+            color: #e6a6bd !important;
+        }
+        
+        .btn-outline-primary:hover i {
+            color: white !important;
+        }
+        
+        /* ТЕКСТОВЫЕ КЛАССЫ */
+        .text-primary,
+        .text-success,
+        .text-info {
+            color: #e6a6bd !important;
+        }
+        
+        /* Навигация */
+        .navbar-nav .nav-link.active,
+        .navbar-nav .nav-link:hover {
+            color: #e6a6bd !important;
+        }
+
+        .navbar-nav .nav-link {
+            color: #333 !important;
+            transition: color 0.3s ease;
+        }
+        
+        /* Фокус для кнопки закрытия */
+        .btn-close:focus {
+            box-shadow: 0 0 0 0.25rem rgba(230, 166, 189, 0.25);
+        }
+        
+        /* УБИРАЕМ ВСЕ СИНИЕ ИКОНКИ В КОНТАКТАХ */
+        .contact-section .fa-phone,
+        .contact-section .fa-envelope,
+        .contact-section .fa-clock,
+        .contact-section .fa-map-marker-alt {
+            color: #e6a6bd !important;
+        }
+        
+        /* ФУТЕР - ВСЕ ЭЛЕМЕНТЫ */
+        footer {
+            color: rgba(255, 255, 255, 0.7) !important;
+        }
+        
+        footer a {
+            color: rgba(230, 166, 189, 0.8) !important;
+            text-decoration: none !important;
+            transition: color 0.3s ease !important;
+        }
+        
+        footer a:hover {
+            color: #e6a6bd !important;
+            text-decoration: none !important;
+        }
+        
+        footer h4,
+        footer h5,
+        footer h6 {
+            color: white !important;
+            font-weight: 600 !important;
+        }
+        
+        footer p,
+        footer span,
+        footer small {
+            color: rgba(255, 255, 255, 0.7) !important;
+        }
+        
+        /* ВСЕ ИКОНКИ НА САЙТЕ */
+        i.fas,
+        i.fab,
+        i.far,
+        i.fal,
+        .fas,
+        .fab,
+        .far,
+        .fal,
+        [class*="fa-"] {
+            color: #e6a6bd !important;
+        }
+        
+        /* ИСКЛЮЧЕНИЯ */
+        .fa-whatsapp,
+        .whatsapp-link i,
+        .whatsapp-btn i,
+        .social-links i {
+            color: white !important;
+        }
+        
+        .social-links a {
+            color: white !important;
+        }
+        
+        .social-links a:hover i {
+            color: #e6a6bd !important;
+        }
+        
+        /* ЦИФРЫ В СТАТИСТИКЕ */
+        .stat-number {
+            color: #e6a6bd !important;
+        }
+        
+        /* ЗАГОЛОВКИ */
+        h2, h4 {
+            color: #e6a6bd !important;
+        }
+        
+        /* МОДАЛЬНОЕ ОКНО */
+        #applicationModal .btn-primary,
+        #applicationModal .btn-success,
+        #applicationModal .btn-outline-primary {
+            background-color: #e6a6bd !important;
+            border-color: #e6a6bd !important;
+            color: white !important;
+        }
+        
+        #applicationModal .btn-outline-primary {
+            background-color: transparent !important;
+            color: #e6a6bd !important;
+        }
+        
+        #applicationModal .btn-outline-primary:hover {
+            background-color: #e6a6bd !important;
+            color: white !important;
+        }
+        
+        #applicationModal .btn-primary:hover,
+        #applicationModal .btn-success:hover {
+            background-color: #d48aa6 !important;
+            border-color: #d48aa6 !important;
+        }
+        
+        /* ХЛЕБНЫЕ КРОШКИ */
+        .breadcrumb-item a,
+        .breadcrumb-item.active {
+            color: #e6a6bd !important;
+            text-decoration: none !important;
+        }
+        
+        .breadcrumb-item a:hover {
+            color: #d48aa6 !important;
+        }
+        
+        .breadcrumb-item + .breadcrumb-item::before {
+            color: rgba(230, 166, 189, 0.5) !important;
+        }
+        
+        /* ФИНАЛЬНОЕ УДАЛЕНИЕ ВСЕХ СИНИХ ЦВЕТОВ */
+        [class*="btn"][style*="background-color"],
+        [class*="btn"][style*="background"],
+        [style*="color: blue"],
+        [style*="color: #007bff"],
+        [style*="color: #0d6efd"],
+        [style*="color: #0dcaf0"],
+        [style*="color: #20c997"],
+        [style*="color: #198754"] {
+            background-color: #e6a6bd !important;
+            border-color: #e6a6bd !important;
+            color: white !important;
+        }
+        
+        /* ЭКСТРЕМАЛЬНОЕ ПЕРЕОПРЕДЕЛЕНИЕ ДЛЯ КНОПКИ В НАВИГАЦИИ */
+        .navbar .btn-application,
+        .navbar .btn-primary {
+            background: linear-gradient(135deg, #e6a6bd, #d48aa6) !important;
+            border: none !important;
+            color: white !important;
+            font-weight: 500;
+            padding: 8px 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(230, 166, 189, 0.3) !important;
+        }
+        
+        .navbar .btn-application:hover,
+        .navbar .btn-primary:hover {
+            background: linear-gradient(135deg, #d48aa6, #e6a6bd) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(230, 166, 189, 0.4) !important;
+        }
+        
+        .navbar .btn-application i,
+        .navbar .btn-primary i {
+            color: white !important;
+        }
+    </style>
+</head>
+<body itemscope itemtype="https://schema.org/WebPage" class="mobile-optimized">
+    <!-- Скрытые данные для микроразметки -->
+    <div class="visually-hidden" itemprop="mainEntity" itemscope itemtype="https://schema.org/ProfessionalService">
+        <span itemprop="name">OKDESIGN</span>
+        <span itemprop="description">Студия дизайна интерьера в Казахстане</span>
+        <div itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">
+            <span itemprop="addressCountry">Казахстан</span>
+            <span itemprop="addressLocality">Караганда</span>
+        </div>
+        <span itemprop="telephone">{% if seo_settings.phone %}{{ seo_settings.phone }}{% else %}+7 (XXX) XXX-XX-XX{% endif %}</span>
+        <span itemprop="email">{% if seo_settings.email %}{{ seo_settings.email }}{% else %}info@okdesign.kz{% endif %}</span>
+        <span itemprop="priceRange">3500 - 15000 тг/м²</span>
+    </div>
+    
+    <!-- Breadcrumb навигация для SEO -->
+    <nav aria-label="breadcrumb" class="container mt-3 d-none d-md-block">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="https://okdesign.kz">Главная</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Студия дизайна интерьера</li>
+        </ol>
+    </nav>
+
+    <!-- Навигация -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#home">
+                <span>OK</span>DESIGN
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" 
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="#home">Главная</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#about">О студии</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#stats">Почему мы</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#portfolio">Портфолио</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#services">Услуги</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact">Контакты</a></li>
+                    <li class="nav-item ms-2">
+                        <button class="btn btn-primary btn-application" data-bs-toggle="modal" data-bs-target="#applicationModal">
+                            <i class="fas fa-pen me-2"></i>Оставить заявку
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Главная секция -->
+<section id="home" class="hero">
+    <div class="container">
+        <h1 itemprop="headline">OKDESIGN</h1>
+        <p class="lead" itemprop="description">Студия дизайна интерьера</p>
+        <div class="hero-quote" itemprop="slogan">
+            "Моя задача - помочь Вам отразить Вашу индивидуальность в интерьере"
+        </div>
+        <div class="mt-4 d-flex flex-wrap gap-3 justify-content-center">
+            <!-- ИСПРАВЛЕННАЯ КНОПКА WHATSAPP - теперь открывает WhatsApp сразу -->
+            <a href="https://wa.me/{% if seo_settings.phone %}{{ seo_settings.phone|cut:' '|cut:'('|cut:')'|cut:'-'|cut:'+' }}{% else %}77000000000{% endif %}?text=Здравствуйте!%20Интересует%20консультация%20по%20дизайну%20интерьера%20в%20студии%20OKDESIGN" 
+               class="btn whatsapp-link btn-lg px-4" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               onclick="gtag('event', 'whatsapp_click', {'event_category': 'engagement', 'event_label': 'hero_button'});">
+                <i class="fab fa-whatsapp me-2"></i> Связаться в WhatsApp
+            </a>
+            
+            <button class="btn btn-primary btn-lg px-4" data-bs-toggle="modal" data-bs-target="#applicationModal"
+                    onclick="gtag('event', 'application_click', {'event_category': 'engagement', 'event_label': 'hero_button'});">
+                <i class="fas fa-envelope me-2"></i> Оставить заявку
+            </button>
+        </div>
+    </div>
+</section>
+
+    <!-- О студии -->
+    <section id="about" class="py-5" itemscope itemtype="https://schema.org/AboutPage">
+        <div class="container">
+                           
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <img src="https://images.unsplash.com/photo-1615529182904-14819c35db37?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80&fit=crop&h=800&w=500&crop=entropy&ar=5:8" 
+                        alt="Профессиональный дизайнер интерьера, основатель студии OKDESIGN" 
+                        class="img-fluid rounded shadow about-image portrait-image" 
+                        itemprop="image"
+                        loading="lazy"
+                        style="aspect-ratio: 5/8; object-fit: cover; max-height: 600px;">
+                </div>
+                <div class="col-lg-6">
+                    <div class="about-content">
+                        <h3 class="mb-4">О студии</h3>
+                        
+                        <p class="lead mb-4">
+                            Мы — команда профессионалов, которая берёт на себя весь процесс: от идеи до реализации.
+В каждом проекте мы стремимся к балансу между эстетикой и функциональностью, с учетом всех пожеланий клиента.
+Именно это делает наши интерьеры комфортными в повседневной жизни.
+                        </p>
+                        
+                        
+                        
+                        <div class="mb-5">
+    <h4 class="mb-4 text-center" style="color: #e6a6bd; font-weight: 600;">Наши ценности</h4>
+    
+    <div class="row g-4">
+        <!-- 1. Индивидуальный подход -->
+        <div class="col-md-6">
+            <div class="value-card h-100 p-4 rounded" style="background: rgba(230, 166, 189, 0.05); border-left: 4px solid #e6a6bd;">
+                <div class="d-flex align-items-start mb-3">
+                    <div class="value-number me-3" style="background: #e6a6bd; color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; flex-shrink: 0;">
+                        1
+                    </div>
+                    <h5 style="color: #333; font-weight: 600; margin: 0;">Индивидуальный подход</h5>
+                </div>
+                <p class="mb-0" style="color: #555; line-height: 1.6;">
+                    Мы уделяем особое внимание Вашим потребностям и предпочтениям, предлагая решения, 
+                    которые идеально соответствуют вашему стилю и образу жизни.
+                </p>
+            </div>
+        </div>
+        
+        <!-- 2. Качество и проработка -->
+        <div class="col-md-6">
+            <div class="value-card h-100 p-4 rounded" style="background: rgba(230, 166, 189, 0.05); border-left: 4px solid #e6a6bd;">
+                <div class="d-flex align-items-start mb-3">
+                    <div class="value-number me-3" style="background: #e6a6bd; color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; flex-shrink: 0;">
+                        2
+                    </div>
+                    <h5 style="color: #333; font-weight: 600; margin: 0;">Качество и высокая проработка проектов</h5>
+                </div>
+                <p class="mb-0" style="color: #555; line-height: 1.6;">
+                    Мы обращаем внимание на все детали, четко фиксируя все в проекте, чтобы избежать хаоса и переделок. 
+                    Ваш интерьер будет долговечным, эстетически привлекательным и полностью соответствующим запросам.
+                </p>
+            </div>
+        </div>
+        
+        <!-- 3. Широкий спектр услуг -->
+        <div class="col-md-6">
+            <div class="value-card h-100 p-4 rounded" style="background: rgba(230, 166, 189, 0.05); border-left: 4px solid #e6a6bd;">
+                <div class="d-flex align-items-start mb-3">
+                    <div class="value-number me-3" style="background: #e6a6bd; color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; flex-shrink: 0;">
+                        3
+                    </div>
+                    <h5 style="color: #333; font-weight: 600; margin: 0;">Широкий спектр услуг</h5>
+                </div>
+                <p class="mb-0" style="color: #555; line-height: 1.6;">
+                    Мы предоставляем полный спектр услуг, от разработки концепции до реализации проекта, 
+                    включая подбор проверенных специалистов для ремонта и совместный закуп материалов, мебели и декора.
+                </p>
+            </div>
+        </div>
+        
+        <!-- 4. Образование -->
+        <div class="col-md-6">
+            <div class="value-card h-100 p-4 rounded" style="background: rgba(230, 166, 189, 0.05); border-left: 4px solid #e6a6bd;">
+                <div class="d-flex align-items-start mb-3">
+                    <div class="value-number me-3" style="background: #e6a6bd; color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; flex-shrink: 0;">
+                        4
+                    </div>
+                    <h5 style="color: #333; font-weight: 600; margin: 0;">Архитектурное и строительное образование</h5>
+                </div>
+                <p class="mb-0" style="color: #555; line-height: 1.6;">
+                    Это позволяет нам проектировать интерьеры не только эстетично, но и технически грамотно — 
+                    с учётом всех деталей и реальной реализации без ошибок и переделок.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+                        
+                        <div class="mt-5">
+                            <button class="btn btn-primary btn-lg px-4" data-bs-toggle="modal" data-bs-target="#applicationModal"
+                                    onclick="gtag('event', 'application_click', {'event_category': 'engagement', 'event_label': 'about_button'});">
+                                <i class="fas fa-pencil-alt me-2"></i> Получить консультацию
+                            </button>
+                            
+                            <a href="#contact" class="btn btn-outline-primary btn-lg px-4 ms-3"
+                            onclick="gtag('event', 'contact_click', {'event_category': 'engagement', 'event_label': 'about_button'});">
+                                <i class="fas fa-phone-alt me-2"></i> Связаться с нами
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Почему мы -->
+    <section id="stats" class="stats-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Почему мы</h2>
+            </div>
+            <div class="row">
+                <div class="col-md-3 col-sm-6 mb-4" itemprop="yearsOfExperience" content="8">
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="stat-number">7+</div>
+                        <p class="mb-0">лет опыта работы</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-ruler-combined"></i>
+                        </div>
+                        <div class="stat-number">10 000+</div>
+                        <p class="mb-0">кв.м спроектировано</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <div class="stat-number">100%</div>
+                        <p class="mb-0">Ведение проекта от задумки до реализации</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-number">10+</div>
+                        <p class="mb-0">человек в команде</p>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </section>
+
+    <!-- Портфолио -->
+    <section id="portfolio" class="py-5" itemscope itemtype="https://schema.org/ItemList">
+        <div class="container">
+            <div class="section-title">
+                <h2 itemprop="name">Портфолио</h2>
+                <p>Наши реализованные проекты</p>
+            </div>
+            
+            <!-- Сетка проектов (фильтры удалены) -->
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="portfolio-grid">
+                {% for project in projects %}
+                <div class="col" itemprop="itemListElement" itemscope itemtype="https://schema.org/CreativeWork">
+                    <!-- Карточка проекта как на kim-darya.kz -->
+                    <div class="project-card-simple will-change" data-slug="{{ project.slug }}">
+                        <div class="project-img-wrapper">
+                            {% if project.get_display_image_url %}
+                            <img src="{{ project.get_display_image_url }}"
+                                alt="Дизайн проект {{ project.title }} в {{ project.location }}"
+                                class="project-img-vertical"
+                                itemprop="image"
+                                loading="lazy">
+                            {% else %}
+                            <div class="project-img-placeholder-vertical">
+                                <i class="fas fa-image fa-3x"></i>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Всплывающая надпись при наведении -->
+                            <div class="project-hover-overlay">
+                                <div class="hover-content">
+                                    <span class="hover-badge">{{ project.get_project_type_display }}</span>
+                                    <h5 class="hover-title">{{ project.title }}</h5>
+                                    <div class="hover-meta">
+                                        <span><i class="fas fa-map-marker-alt me-1"></i>{{ project.location }}</span>
+                                        <span class="ms-3"><i class="fas fa-ruler-combined me-1"></i>{{ project.area }} м²</span>
+                                    </div>
+                                    <button class="btn btn-sm btn-light mt-3 view-project-btn" data-slug="{{ project.slug }}">
+                                        <i class="fas fa-eye me-1"></i>Смотреть галерею
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <div class="mb-3">
+                        <i class="fas fa-images fa-4x text-muted"></i>
+                    </div>
+                    <h5>Проекты скоро появятся</h5>
+                    <p class="text-muted">В настоящее время мы работаем над новыми проектами</p>
+                    <button class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#applicationModal">
+                        <i class="fas fa-pen me-1"></i>Станьте первым клиентом
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Услуги -->
+<section id="services" class="py-5 bg-light" itemscope itemtype="https://schema.org/Service">
+    <div class="container">
+        <div class="section-title">
+            <h2 itemprop="name">Услуги и пакеты</h2>
+            <p>Профессиональные решения для вашего пространства</p>
+        </div>
+        
+        <div class="row">
+            <!-- ПАКЕТ СТАНДАРТ -->
+            <div class="col-lg-4 col-md-6 mb-4" itemprop="hasOfferCatalog" itemscope itemtype="https://schema.org/OfferCatalog">
+                <div class="service-card will-change h-100">
+                    <div class="price-tag" itemprop="price" content="4000">
+                        4 000 тг/м²
+                    </div>
+                    <h4>ПАКЕТ СТАНДАРТ:</h4>
+                    <div class="package-subtitle mb-3">Полный пакет всех необходимых рабочих чертежей</div>
+                    
+                    <ul class="service-features mb-3">
+                        <li>Обмерочный план</li>
+                        <li>План демонтажа</li>
+                        <li>План монтажа</li>
+                        <li>План после монтажа</li>
+                        <li>План с расстановкой мебели</li>
+                        <li>План пола</li>
+                        <li>План теплого пола</li>
+                        <li>План потолка</li>
+                        <li>План освещения</li>
+                        <li>План включения освещения</li>
+                        <li>План розеток и выключателей</li>
+                    </ul>
+                    
+                    <div class="package-description mt-3 bg-light rounded">
+                        <p class="mb-0 small" itemprop="description">
+                            Этот пакет обеспечивает базовую основу для ремонта — все необходимые рабочие планы без визуализации.
+                            Он подойдёт, если вы планируете более простой ремонт, но для высокого качества исполнения и визуальной точности стоит присмотреться к пакетам премиум и люкс.
+                        </p>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button class="btn w-100" data-bs-toggle="modal" data-bs-target="#applicationModal"
+                                onclick="gtag('event', 'application_click', {'event_category': 'engagement', 'event_label': 'service_button_1'});"
+                                style="background: #303845; border-color: #303845; color: white; font-weight: 600;">
+                            Заказать пакет Стандарт
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ПАКЕТ ПРЕМИУМ -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="service-card will-change h-100 premium-package">
+                    <div class="price-tag premium" itemprop="price" content="6000">
+                        6 000 тг/м²
+                    </div>
+                    <h4>ПАКЕТ ПРЕМИУМ:</h4>
+                    
+                    <ul class="service-features mb-3">
+                        <li>Обмерочный план</li>
+                        <li>План демонтажа</li>
+                        <li>План монтажа</li>
+                        <li class="feature-special">План ГКЛ конструкций</li>
+                        <li>План после монтажа</li>
+                        <li>План с расстановкой мебели</li>
+                        <li>План пола</li>
+                        <li>План теплого пола</li>
+                        <li>План потолка</li>
+                        <li>План освещения</li>
+                        <li>План включения освещения</li>
+                        <li>План розеток и выключателей</li>
+                        <li class="feature-highlight">
+                            <strong>Полная 3д визуализация каждой комнаты</strong>
+                        </li>
+                    </ul>
+                    
+                    <div class="package-description mt-3" style="background: #f8f9fa;">
+                        <p class="mb-0 small">
+                            Вы видите интерьер до начала ремонта и можете внести любые правки заранее. Также это пригодится в реализации проекта и строителям и мебельщикам.
+                        </p>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button class="btn w-100" data-bs-toggle="modal" data-bs-target="#applicationModal"
+                                onclick="gtag('event', 'application_click', {'event_category': 'engagement', 'event_label': 'service_button_2'});"
+                                style="background: #303845; border-color: #303845; color: white; font-weight: 600;">
+                            Заказать пакет Премиум
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ПАКЕТ ЛЮКС -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="service-card will-change h-100 lux-package">
+                    <div class="price-tag lux" itemprop="price" content="8000">
+                        8 000 тг/м²
+                    </div>
+                    <h4>ПАКЕТ ЛЮКС:</h4>
+                    
+                    <ul class="service-features mb-3">
+                        <li>Обмерочный план</li>
+                        <li>План демонтажа</li>
+                        <li>План монтажа</li>
+                        <li class="feature-special">План ГКЛ конструкций</li>
+                        <li>План после монтажа</li>
+                        <li>План с расстановкой мебели</li>
+                        <li>План пола</li>
+                        <li>План теплого пола</li>
+                        <li>План потолка</li>
+                        <li>План освещения</li>
+                        <li>План включения освещения</li>
+                        <li>План розеток и выключателей</li>
+                        <li>Полная 3д визуализация каждой комнаты</li>
+                        <li class="feature-highlight">
+                            <strong>Полная спецификация</strong>
+                        </li>
+                        <li class="feature-highlight">
+                            <strong>Развертки каждой комнаты с подробной информацией</strong>
+                        </li>
+                        <li class="feature-highlight">
+                            <strong>Подбор проверенных специалистов для ремонта и помощь в реализации проекта и закупе материалов</strong>
+                        </li>
+                    </ul>
+                    
+                    <div class="package-description mt-3 bg-light rounded">
+                        <p class="mb-0 small">
+                            Подойдёт, если вам важно качество, комфорт и вы хотите, чтобы всё было выполнено без лишней суеты а также если вам важно избежать неожиданных сложностей, переделок и лишних трат в процессе ремонта.
+                        </p>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button class="btn w-100" data-bs-toggle="modal" data-bs-target="#applicationModal"
+                                onclick="gtag('event', 'application_click', {'event_category': 'engagement', 'event_label': 'service_button_3'});"
+                                style="background: #303845; border-color: #303845; color: white; font-weight: 600;">
+                            Заказать пакет Люкс
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-5">
+            <div class="alert alert-info mb-0" style="border-left-color: #e6a6bd; background: rgba(230, 166, 189, 0.1);">
+                <strong>Не знаете какой пакет выбрать?</strong> Напишите нам в WhatsApp и мы поможем подобрать оптимальный вариант под ваш проект.
+            </div>
+        </div>
+    </div>
+</section>
+
+    <!-- Контакты -->
+    <section id="contact" class="contact-section" itemscope itemtype="https://schema.org/ContactPage">
+        <div class="container">
+            <div class="section-title">
+                <h2 style="color: white;">Контакты</h2>
+                <p style="color: rgba(255,255,255,0.8);">Свяжитесь с нами удобным способом</p>
+            </div>
+            
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <div class="bg-white rounded p-4 text-dark contact-info-box" itemprop="mainEntity" itemscope itemtype="https://schema.org/LocalBusiness">
+                        <h4 class="mb-3">Наши контакты</h4>
+                        <p itemprop="telephone" class="mb-3">
+                            <i class="fas fa-phone me-2"></i> 
+                            <strong>Телефон:</strong> 
+                            <br class="d-block d-sm-none">
+                            {% if seo_settings.phone %}{{ seo_settings.phone }}{% else %}+7 (XXX) XXX-XX-XX{% endif %}
+                        </p>
+                        <p itemprop="email" class="mb-3">
+                            <i class="fas fa-envelope me-2"></i> 
+                            <strong>Email:</strong> 
+                            <br class="d-block d-sm-none">
+                            {% if seo_settings.email %}{{ seo_settings.email }}{% else %}info@okdesign.kz{% endif %}
+                        </p>
+                        <p itemprop="openingHours" content="Mo-Fr 09:00-18:00" class="mb-3">
+                            <i class="fas fa-clock me-2"></i> 
+                            <strong>Время работы:</strong> Пн-Пт 9:00-18:00
+                        </p>
+                        <div itemprop="address" itemscope itemtype="https://schema.org/PostalAddress" class="mb-4">
+                            <p class="mb-0">
+                                <i class="fas fa-map-marker-alt me-2"></i>
+                                <strong>Адрес:</strong> 
+                                <br class="d-block d-sm-none">
+                                <span itemprop="addressLocality">
+                                    {% if seo_settings.address %}{{ seo_settings.address }}{% else %}Казахстан, г. Караганда{% endif %}
+                                </span>
+                            </p>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <h5 class="mb-3">Мы в соцсетях</h5>
+                            <div class="social-links">
+                                <a href="https://instagram.com/okdesign" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                                    <i class="fab fa-instagram"></i>
+                                </a>
+                                <a href="https://facebook.com/okdesign" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                                    <i class="fab fa-facebook"></i>
+                                </a>
+                                <a href="https://t.me/okdesign" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+                                    <i class="fab fa-telegram"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6 text-center">
+                    <h4 class="mb-3" style="color: white;">Напишите нам в WhatsApp</h4>
+                                      
+                    <a href="https://wa.me/{% if seo_settings.phone %}{{ seo_settings.phone|cut:' '|cut:'('|cut:')'|cut:'-'|cut:'+' }}{% else %}77000000000{% endif %}?text=Здравствуйте!%20Интересует%20консультация%20по%20дизайну%20интерьера%20в%20студии%20OKDESIGN" 
+                       class="whatsapp-btn mx-auto mb-4" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       aria-label="Написать в WhatsApp"
+                       onclick="gtag('event', 'whatsapp_click', {'event_category': 'engagement', 'event_label': 'contact_section'});">
+                        <i class="fab fa-whatsapp fa-2x"></i>
+                        <div class="text-start">
+                            <div>Написать в WhatsApp</div>
+                            <small>Быстрая консультация</small>
+                        </div>
+                    </a>
+                    
+                    <div class="mt-4">
+                        <h5 class="mb-3" style="color: white;">Или оставьте заявку</h5>
+                        
+                        <button class="btn btn-light btn-lg px-5" data-bs-toggle="modal" data-bs-target="#applicationModal"
+                                onclick="gtag('event', 'application_click', {'event_category': 'engagement', 'event_label': 'contact_section'});">
+                            <i class="fas fa-pen me-2"></i> Оставить заявку
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <h4 class="mb-3">OKDESIGN</h4>
+                    <p class="mb-0">Студия дизайна интерьера. Создаем пространства, где уют и гармония играют ведущую роль.</p>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h5 class="mb-3">Быстрые ссылки</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#portfolio">Портфолио</a></li>
+                        <li class="mb-2"><a href="#services">Услуги</a></li>
+                        <li><a href="#contact">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h5 class="mb-3">Контакты</h5>
+                    <p class="mb-2">{% if seo_settings.phone %}{{ seo_settings.phone }}{% else %}+7 (XXX) XXX-XX-XX{% endif %}</p>
+                    <p class="mb-0">{% if seo_settings.email %}{{ seo_settings.email }}{% else %}info@okdesign.kz{% endif %}</p>
+                </div>
+            </div>
+            <hr class="bg-white my-4">
+            <div class="text-center pt-3">
+                <p class="mb-1">&copy; {% now "Y" %} OKDESIGN. Все права защищены.</p>
+                <p class="mt-2 mb-0"><small>Сайт разработан на Django</small></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Модальное окно для заявки -->
+<div class="modal fade" id="applicationModal" tabindex="-1" aria-labelledby="applicationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="applicationModalLabel">
+                    <i class="fas fa-envelope me-2"></i>Заявка на дизайн-проект
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Прогресс-бар -->
+                <div class="progress mb-4" style="height: 10px;">
+                    <div class="progress-bar" role="progressbar" style="width: 16.66%;" 
+                         aria-valuenow="16" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                
+                <!-- Контейнер для шагов формы -->
+                <div id="formSteps">
+                    <!-- Шаги будут загружаться здесь -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                <button type="button" class="btn btn-outline-primary" id="prevStepBtn" style="display: none;">
+                    <i class="fas fa-arrow-left me-1"></i>Назад
+                </button>
+                <button type="button" class="btn btn-primary" id="nextStepBtn">
+                    Далее<i class="fas fa-arrow-right ms-1"></i>
+                </button>
+                <button type="button" class="btn btn-success" id="submitApplicationBtn" style="display: none;">
+                    <i class="fas fa-paper-plane me-1"></i>Отправить заявку
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Модальное окно для детального просмотра проекта (обновленное) -->
+<div class="modal fade" id="projectModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <!-- Крестик для закрытия -->
+            <div class="modal-header">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <!-- Тело модального окна - только изображение -->
+            <div class="modal-body">
+                <!-- Главное изображение -->
+                <div id="projectMainImage" class="project-main-image-container">
+                    <!-- Изображение будет загружено через JS -->
+                </div>
+                
+                <!-- Навигация (стрелочки) -->
+                <div id="modalNavigation">
+                    <!-- Навигация будет добавлена через JS если есть несколько фото -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Подключаем JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/main.js"></script>
+    <script src="/static/js/application-form.js"></script>
+    <script src="/static/js/portfolio.js"></script>
+    
+    <!-- Глобальный объект gtag для аналитики (если используется) -->
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+    </script>
+    
+    <script>
+    // Глобальные функции
+    function openApplicationWithProject() {
+        const applicationModal = new bootstrap.Modal(document.getElementById('applicationModal'));
+        applicationModal.show();
+        
+        // Передаем информацию о проекте в форму заявки
+        if (window.applicationForm && typeof window.applicationForm.setProjectTitle === 'function') {
+            window.applicationForm.setProjectTitle('Проект из портфолио');
+        }
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('✅ OKDESIGN сайт загружен');
+        
+        // Автоматически инициализируем форму при загрузке
+        setTimeout(() => {
+            if (typeof ApplicationForm === 'function' && document.getElementById('applicationModal')) {
+                window.applicationForm = new ApplicationForm();
+                console.log('✅ Форма ApplicationForm инициализирована');
+            }
+        }, 1000);
+        
+        // Плавная прокрутка для якорных ссылок
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                if (this.getAttribute('href') === '#') return;
+                
+                const href = this.getAttribute('href');
+                // Пропускаем WhatsApp ссылки
+                if (href.includes('wa.me') || href.includes('whatsapp')) {
+                    return;
+                }
+                
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    
+                    // Обновляем активную ссылку в навигации
+                    document.querySelectorAll('.navbar-nav .nav-link').forEach(link => {
+                        link.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                }
+            });
+        });
+        
+        // Отслеживание кликов по WhatsApp кнопкам
+        document.querySelectorAll('a[href*="wa.me"], a[href*="whatsapp"]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                console.log('📱 WhatsApp кнопка нажата:', this.href);
+                if (typeof gtag === 'function') {
+                    gtag('event', 'whatsapp_click', {
+                        'event_category': 'engagement',
+                        'event_label': this.closest('section')?.id || 'unknown'
+                    });
+                }
+            });
+        });
+        
+        // Инициализация портфолио
+        if (typeof PortfolioManager === 'function') {
+            window.portfolioManager = new PortfolioManager();
+            console.log('✅ PortfolioManager инициализирован');
+        }
+        
+        // ЭКСТРЕМАЛЬНОЕ УДАЛЕНИЕ СИНИХ ЦВЕТОВ
+        setTimeout(function() {
+            const buttons = document.querySelectorAll('.btn-primary, .btn-application');
+            buttons.forEach(btn => {
+                btn.style.backgroundColor = '#e6a6bd !important';
+                btn.style.borderColor = '#e6a6bd !important';
+                btn.style.color = 'white !important';
+                
+                const icons = btn.querySelectorAll('i');
+                icons.forEach(icon => {
+                    icon.style.color = 'white !important';
+                });
+            });
+            console.log('✅ Принудительно изменены все кнопки');
+        }, 2000);
+    });
+    </script>
+</body>
+</html>
